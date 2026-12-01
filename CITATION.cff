@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this tool, please cite it as below."
+title: "جذور (Judhur) — family lineage organiser for Arabic names"
+abstract: "Offline single-page tool that reads Arabic names with their nasab (bin, ibn, bint), records the strength of evidence behind each generation, writes a proof-chain report, reads and writes GEDCOM, and carries a sourced reference list of scholars with CC0 dates."
+authors:
+  - family-names: "أيمن"
+    given-names: "جمال"
+    alias: "Gamal Ayman"
+    orcid: "https://orcid.org/0009-0009-6853-7174"
+version: 0.1.0
+date-released: 2026-12-01
+license: Apache-2.0
+repository-code: "https://github.com/gamal215/judhur"
+keywords:
+  - genealogy
+  - nasab
+  - arabic
+  - gedcom
+  - family-tree
