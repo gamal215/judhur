@@ -1,6 +1,6 @@
 {
   "name": "judhur",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "جذور: منظّم نسب العائلة بالأسماء العربية، أوفلاين، مع مستوى الدليل لكل جيل وتصدير GEDCOM — Offline lineage organiser for Arabic names.",
   "type": "module",
   "scripts": {
