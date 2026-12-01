@@ -6,6 +6,7 @@ authors:
   - family-names: "Ayman"
     given-names: "Gamal"
     orcid: "https://orcid.org/0009-0009-6853-7174"
+doi: 10.5281/zenodo.24715803
 version: 0.2.0
 date-released: 2026-12-01
 license: Apache-2.0
