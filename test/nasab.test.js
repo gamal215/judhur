@@ -48,3 +48,16 @@ test('reference search', () => {
   assert.ok(searchReference('Aristotle', { group: 'world' }).length === 1);
 });
 test('labels', () => { assert.equal(yearLabel(-2700), '2700 ق.م'); assert.equal(lifeLabel({ born: -2800, died: -2700, approx: true }), '≈ 2800 ق.م - 2700 ق.م'); assert.equal(lifeLabel({ born: null, died: null, fl: -1409, approx: true }), '≈ ازدهر 1409 ق.م'); });
+test('mother side and gedcom round trip', () => {
+  const t = new Tree(); const ids = t.addNasab('سامي بن خالد بن حسن', { motherName: 'منى بنت علي' });
+  assert.equal(t.people.get(ids[0]).mother !== null, true); assert.equal(t.maternalChain(ids[0]).length, 1);
+  assert.match(t.report(ids[0]), /جهة الأم/);
+  const g = t.toGEDCOM(); assert.match(g, /1 WIFE/); const u = parseGEDCOM(g);
+  assert.equal(u.people.get('I1').mother, 'I4'); assert.equal(u.people.get('I1').father, 'I2'); assert.equal(u.people.get('I2').father, 'I3'); assert.equal(u.people.get('I4').sex, 'F');
+});
+test('old json without mother still loads', () => { const t = Tree.fromJSON({ n: 1, people: [{ id: 'I1', name: 'أ', sex: 'M', sources: [] }] }); assert.equal(t.chain('I1').length, 1); });
+test('english report and labels', () => {
+  const t = new Tree(); const ids = t.addNasab('سامي بن خالد'); t.addSource(ids[0], { type: 'certificate' });
+  assert.match(t.report(ids[0], 'en'), /Official certificate/); assert.match(t.report(ids[0], 'en'), /not legal proof/);
+  assert.equal(yearLabel(-2700, 'en'), '2700 BCE'); assert.equal(lifeLabel({ born: 1900, died: 1970, approx: false }, 'en'), '1900 CE - 1970 CE');
+});
