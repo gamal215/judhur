@@ -14,7 +14,7 @@ button{width:auto;background:var(--g);color:#fff;border:0;cursor:pointer;margin:
 pre{white-space:pre-wrap;background:#f4f4f4;padding:.7rem;border-radius:6px;margin:.5rem 0}
 .warn{color:#842029;font-size:.85rem}
 </style>
-<header><h1>🌳 جذور</h1><p>شجرة عائلة بالنسب العربي. بتشتغل أوفلاين وبياناتك على جهازك بس.</p></header>
+<header><button id="lg" style="float:left;width:auto;background:#fff;color:#0f5132;margin:0">English</button><h1>🌳 جذور</h1><p>شجرة عائلة بالنسب العربي. بتشتغل أوفلاين وبياناتك على جهازك بس.</p></header>
 <main>
 <section><h2>إضافة شخص</h2>
 <label>الاسم بالنسب</label><input id="nm" placeholder="جمال بن أيمن بن محمد بن علي  (أو بالترتيب: جمال أيمن محمد علي)">
@@ -22,6 +22,7 @@ pre{white-space:pre-wrap;background:#f4f4f4;padding:.7rem;border-radius:6px;marg
 <div class="row"><div><label>تاريخ الميلاد (ميلادي، أو h:1415-11-13 للهجري)</label><input id="bd" placeholder="1995-03-14"></div><div><label>المكان</label><input id="pl" placeholder="مثال: الجيزة"></div></div>
 <div id="hj" class="hint"></div>
 <div class="row"><div><label>مستوى الدليل</label><select id="ev"></select></div><div><label>رقم/اسم المصدر</label><input id="rf" placeholder="مثال: شهادة ميلاد رقم ..."></div></div>
+<label>اسم الأم (اختياري)</label><input id="mo" placeholder="مثال: منى بنت علي">
 <label>ملاحظات (حكايات، أقارب، من قال)</label><textarea id="nt" rows="2"></textarea>
 <p class="hint">لو كتبت اسم بالنسب، الآباء بيتضافوا تلقائي كأشخاص (من غير مصدر لحد ما تحدد).</p>
 <button id="add">أضف</button></section>
@@ -41,36 +42,48 @@ pre{white-space:pre-wrap;background:#f4f4f4;padding:.7rem;border-radius:6px;marg
 <script>
 /*__LIB__*/
 const $=id=>document.getElementById(id);let T=new Tree(),sel=null;
+const EN={'🌳 جذور':'🌳 Judhur','شجرة عائلة بالنسب العربي. بتشتغل أوفلاين وبياناتك على جهازك بس.':'A family tree with Arabic nasab. Works offline. Your data stays on your device.','إضافة شخص':'Add a person','الاسم بالنسب':'Name with nasab','تاريخ الميلاد (ميلادي، أو h:1415-11-13 للهجري)':'Birth date (Gregorian, or h:1415-11-13 for Hijri)','المكان':'Place','مستوى الدليل':'Evidence level','رقم/اسم المصدر':'Source number or name','اسم الأم (اختياري)':"Mother's name (optional)",'ملاحظات (حكايات، أقارب، من قال)':'Notes (stories, relatives, who said it)','لو كتبت اسم بالنسب، الآباء بيتضافوا تلقائي كأشخاص (من غير مصدر لحد ما تحدد).':'If you type a name with nasab, the ancestors are added as people (with no source until you set one).','أضف':'Add','الأشخاص':'People','لسه مفيش أحد.':'No one yet.','مصدر جديد لهذا الشخص':'New source for this person','أضف المصدر':'Add source','ملاحظات':'Notes','احفظ الملاحظات':'Save notes','مرجع: علماء وشخصيات':'Reference: scholars and figures','أسماء وسنوات من ويكي داتا (ترخيص CC0). قوائم جزئية. علامة ≈ معناها تاريخ تقريبي، وتواريخ مصر القديمة تقديرات بتختلف بين المصادر.':'Names and years from Wikidata (CC0). Partial lists. ≈ means an approximate date; ancient Egyptian dates are estimates that differ between sources.','كل المجموعات':'All groups','علماء مسلمون':'Muslim scholars','مصر القديمة':'Ancient Egypt','علماء العالم':'World scholars','مرتبطين بمصر فقط':'Egypt-linked only','ملفات':'Files','تنزيل GEDCOM':'Download GEDCOM','استيراد GEDCOM':'Import GEDCOM','مسح كل البيانات':'Erase all data','تنظيم بيانات فقط. مش دليل قانوني: أي دولة بتطلب الشهادات الأصلية.':'This organises data only. It is not legal proof: any country asks for the original certificates.','© جمال أيمن. كُتب بمساعدة ذكاء اصطناعي، نموذج غير مراجَع بشريا. Apache-2.0.':'© Gamal Ayman. Written with AI assistance, not reviewed by a human expert. Apache-2.0.','بدون مصدر':'No source','مفيش مصادر':'No sources','مفيش نتائج':'No results'};
+const PH={'جمال بن أيمن بن محمد بن علي  (أو بالترتيب: جمال أيمن محمد علي)':'Gamal bin Ayman bin Mohamed bin Ali (or Egyptian order: Gamal Ayman Mohamed Ali)','مثال: الجيزة':'e.g. Giza','مثال: شهادة ميلاد رقم ...':'e.g. birth certificate no. ...','رقم/اسم المصدر':'Source number or name','ابحث بالاسم أو السنة':'Search by name or year','مثال: منى بنت علي':'e.g. Mona bint Ali'};
+let LANG=(()=>{try{return localStorage.getItem('judhur-lang')||'ar'}catch(e){return 'ar'}})();
+const tr=s=>LANG==='en'&&EN[s]?EN[s]:s;
+const EV_L=()=>LANG==='en'?EVIDENCE_EN:EVIDENCE_AR, GR_L=()=>LANG==='en'?GROUPS_EN:GROUPS_AR;
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';document.title=LANG==='en'?'Judhur':'جذور - Judhur';
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,#list,#rl,#dd,#rep,#rm,#pn,#hj'))continue;if(n.__ar===undefined){const k=n.nodeValue.trim();if(EN[k])n.__ar=n.nodeValue;else continue}const ar=n.__ar;const k=ar.trim();n.nodeValue=LANG==='en'?ar.replace(k,EN[k]):ar}
+ document.querySelectorAll('input[placeholder]').forEach(i=>{if(i.__ph===undefined&&PH[i.placeholder])i.__ph=i.placeholder;if(i.__ph!==undefined)i.placeholder=LANG==='en'?PH[i.__ph]:i.__ph});
+ document.querySelectorAll('option').forEach(o=>{if(o.__ar===undefined&&EN[o.textContent])o.__ar=o.textContent;if(o.__ar!==undefined)o.textContent=LANG==='en'?EN[o.__ar]:o.__ar});
+ $('lg').textContent=LANG==='en'?'العربية':'English';
+ $('ev').innerHTML='<option value="none">'+tr('بدون مصدر')+'</option>'+Object.entries(EV_L()).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('ev2').innerHTML=Object.entries(EV_L()).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('nm').oninput();$('bd').oninput();render();renderRef()}
+
 try{const s=localStorage.getItem('nasab');if(s)T=Tree.fromJSON(JSON.parse(s))}catch(e){}
 const save=()=>{try{localStorage.setItem('nasab',JSON.stringify(T.toJSON()))}catch(e){}};
-const opts=Object.entries(EVIDENCE_AR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
-$('ev').innerHTML='<option value="none">بدون مصدر</option>'+opts;$('ev2').innerHTML=opts;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function bestLv(p){return p.sources.reduce((a,s)=>a===null||EVIDENCE[s.type]>EVIDENCE[a]?s.type:a,null)||'none'}
 function render(){
   const L=$('list');const ps=[...T.people.values()];
-  L.innerHTML=ps.length?ps.map(p=>{const lv=bestLv(p);const d=parseDate(p.born);return `<div class="p ${p.id===sel?'sel':''}" data-id="${p.id}">${esc(p.name)} ${p.sex==='F'?'♀':''}<span class="tag ${lv}">${lv==='none'?'بدون مصدر':EVIDENCE_AR[lv]}</span><div class="hint">${esc(p.born)}${d&&d.hijri?' ('+d.hijri+')':''} ${esc(p.place)}</div></div>`}).join(''):'لسه مفيش أحد.';
+  L.innerHTML=ps.length?ps.map(p=>{const lv=bestLv(p);const d=parseDate(p.born);return `<div class="p ${p.id===sel?'sel':''}" data-id="${p.id}">${esc(p.name)} ${p.sex==='F'?'♀':''}<span class="tag ${lv}">${lv==='none'?tr('بدون مصدر'):EV_L()[lv]}</span><div class="hint">${esc(p.born)}${d&&d.hijri?' ('+d.hijri+')':''} ${esc(p.place)}</div></div>`}).join(''):tr('لسه مفيش أحد.');
   L.querySelectorAll('.p').forEach(e=>e.onclick=()=>{sel=e.dataset.id;render()});
   $('det').hidden=!sel||!T.people.has(sel);
   if(sel&&T.people.has(sel)){const p=T.people.get(sel);$('dt').textContent=p.name;
-    $('dd').innerHTML=(p.sources.map(s=>`<div>${EVIDENCE_AR[s.type]}${s.ref?': '+esc(s.ref):''}</div>`).join('')||'<div class="hint">مفيش مصادر</div>');
-    $('nt2').value=p.notes||'';$('rep').textContent=T.report(sel)}
+    $('dd').innerHTML=(p.sources.map(s=>`<div>${EV_L()[s.type]}${s.ref?': '+esc(s.ref):''}</div>`).join('')||'<div class="hint">'+tr('مفيش مصادر')+'</div>');
+    $('nt2').value=p.notes||'';$('rep').textContent=T.report(sel,LANG)}
 }
-$('nm').oninput=()=>{const p=parseNasab($('nm').value);$('pn').textContent=p.given?`الاسم: ${p.given} | الأجداد: ${p.ancestors.join('، ')||'-'}${p.kunya?' | الكنية: '+p.kunya:''}${p.notes.length?' | '+p.notes.join(' | '):''}`:''};
-$('bd').oninput=()=>{const d=parseDate($('bd').value);$('hj').textContent=$('bd').value?(d?(d.hijri?'يقابل: '+d.hijri+' ('+d.iso+')':''):'صيغة غير مفهومة'):''};
+$('nm').oninput=()=>{const p=parseNasab($('nm').value);const en=LANG==='en';$('pn').textContent=p.given?(en?`Name: ${p.given} | Ancestors: ${p.ancestors.join(', ')||'-'}${p.kunya?' | Kunya: '+p.kunya:''}${p.notes.length?' | check the order of the name':''}`:`الاسم: ${p.given} | الأجداد: ${p.ancestors.join('، ')||'-'}${p.kunya?' | الكنية: '+p.kunya:''}${p.notes.length?' | '+p.notes.join(' | '):''}`):''};
+$('bd').oninput=()=>{const d=parseDate($('bd').value);const en=LANG==='en';$('hj').textContent=$('bd').value?(d?(d.hijri?(en?'Equals: ':'يقابل: ')+d.hijri+' ('+d.iso+')':''):(en?'Date format not understood':'صيغة غير مفهومة')):''};
 $('add').onclick=()=>{const v=$('nm').value.trim();if(!v)return;const d=parseDate($('bd').value);
-  const ids=T.addNasab(v,{born:d?d.iso:'',place:$('pl').value.trim(),notes:$('nt').value.trim()});
+  const ids=T.addNasab(v,{born:d?d.iso:'',place:$('pl').value.trim(),notes:$('nt').value.trim(),motherName:$('mo').value});
   if($('ev').value!=='none')T.addSource(ids[0],{type:$('ev').value,ref:$('rf').value.trim()});
-  sel=ids[0];['nm','bd','pl','rf','nt'].forEach(i=>$(i).value='');$('pn').textContent='';$('hj').textContent='';save();render()};
+  sel=ids[0];['nm','bd','pl','rf','nt','mo'].forEach(i=>$(i).value='');$('pn').textContent='';$('hj').textContent='';save();render()};
 $('as').onclick=()=>{if(!sel)return;T.addSource(sel,{type:$('ev2').value,ref:$('rf2').value.trim()});$('rf2').value='';save();render()};
 $('sn').onclick=()=>{if(!sel)return;T.people.get(sel).notes=$('nt2').value;save();render()};
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([T.toGEDCOM()],{type:'text/plain'}));a.download='nasab.ged';a.click()};
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;T=parseGEDCOM(await f.text());sel=null;save();render()};
-$('cl').onclick=()=>{if(confirm('تمسح كل البيانات من الجهاز؟')){T=new Tree();sel=null;save();render()}};
+$('cl').onclick=()=>{if(confirm(LANG==='en'?'Erase all data from this device?':'تمسح كل البيانات من الجهاز؟')){T=new Tree();sel=null;save();render()}};
 render();
-function renderRef(){const r=searchReference($('rq').value,{egyptOnly:$('re').checked,group:$('rg').value});
- $('rl').innerHTML=r.slice(0,40).map(e=>`<div class="p" style="cursor:default"><b>${esc(e.ar)}</b> <span class="hint">${esc(e.en)}</span><div class="hint">${lifeLabel(e)} · ${esc(GROUPS_AR[e.group])}${e.role?' · '+esc(e.role):''} · <a href="${e.url}" target="_blank" rel="noopener">${e.id}</a></div></div>`).join('')||'<div class="hint">مفيش نتائج</div>';
- $('rm').textContent=`${r.length} نتيجة${r.length>40?' (أول 40)':''}. المصدر: ${REFERENCE.meta.source}، الترخيص: ${REFERENCE.meta.licence.split(' (')[0]}، اتجمعت ${REFERENCE.meta.retrieved}.`}
-$('rq').oninput=renderRef;$('re').onchange=renderRef;$('rg').onchange=renderRef;renderRef();
+function renderRef(){const en=LANG==='en';const r=searchReference($('rq').value,{egyptOnly:$('re').checked,group:$('rg').value});
+ $('rl').innerHTML=r.slice(0,40).map(e=>`<div class="p" style="cursor:default"><b>${esc(en?(e.en||e.ar):e.ar)}</b> <span class="hint">${esc(en?(e.en?e.ar:''):e.en)}</span><div class="hint">${lifeLabel(e,LANG)} · ${esc(GR_L()[e.group])}${e.role&&!en?' · '+esc(e.role):''} · <a href="${e.url}" target="_blank" rel="noopener">${e.id}</a></div></div>`).join('')||'<div class="hint">'+tr('مفيش نتائج')+'</div>';
+ $('rm').textContent=en?`${r.length} results${r.length>40?' (first 40)':''}. Source: ${REFERENCE.meta.source}. Licence: ${REFERENCE.meta.licence.split(' (')[0]}. Retrieved ${REFERENCE.meta.retrieved}.`:`${r.length} نتيجة${r.length>40?' (أول 40)':''}. المصدر: ${REFERENCE.meta.source}، الترخيص: ${REFERENCE.meta.licence.split(' (')[0]}، اتجمعت ${REFERENCE.meta.retrieved}.`}
+$('rq').oninput=renderRef;$('re').onchange=renderRef;$('rg').onchange=renderRef;$('lg').onclick=()=>{LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('judhur-lang',LANG)}catch(e){}applyLang()};applyLang();
 </script></html>
